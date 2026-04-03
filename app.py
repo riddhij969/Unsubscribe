@@ -1,4 +1,4 @@
-from flask import Flask, request
+from flask import Flask, request, send_file, jsonify
 import pandas as pd
 import os
 
@@ -17,7 +17,7 @@ def save_unsubscribe(email):
         df.loc[len(df)] = [email]
         df.to_excel(FILE_NAME, index=False)
 
-# Unsubscribe route
+# Unsubscribe API
 @app.route("/unsubscribe")
 def unsubscribe():
     email = request.args.get("email")
@@ -31,6 +31,23 @@ def unsubscribe():
     <h2>Unsubscribed Successfully</h2>
     <p>{email} will no longer receive emails from AI Innovix.</p>
     """
+
+# ✅ Download Excel API
+@app.route("/download-unsubscribed")
+def download_unsubscribed():
+    if os.path.exists(FILE_NAME):
+        return send_file(FILE_NAME, as_attachment=True)
+    else:
+        return "<h3>No unsubscribe data found</h3>"
+
+# ✅ View emails in browser (JSON)
+@app.route("/view-unsubscribed")
+def view_unsubscribed():
+    if os.path.exists(FILE_NAME):
+        df = pd.read_excel(FILE_NAME)
+        return jsonify(df.to_dict(orient="records"))
+    else:
+        return jsonify([])
 
 if __name__ == "__main__":
     app.run(debug=True)
