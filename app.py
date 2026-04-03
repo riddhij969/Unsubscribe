@@ -51,3 +51,24 @@ def view_unsubscribed():
 
 if __name__ == "__main__":
     app.run(host="0.0.0.0", port=10000)
+
+
+# ✅ Remove email from unsubscribe list
+@app.route("/remove-unsubscribed")
+def remove_unsubscribed():
+    email = request.args.get("email")
+
+    if not email:
+        return "<h3>Email missing</h3>"
+
+    if not os.path.exists(FILE_NAME):
+        return "<h3>No data found</h3>"
+
+    df = pd.read_excel(FILE_NAME)
+
+    if email in df["email"].values:
+        df = df[df["email"] != email]
+        df.to_excel(FILE_NAME, index=False)
+        return f"<h3>{email} removed successfully</h3>"
+    else:
+        return "<h3>Email not found</h3>"
